@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanyard Badge demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+  :root{--bg:#f2f1ec;--ink:#121210;--mute:#6b6a64;--accent:#c9a35a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Mona Sans",Inter,Arial,sans-serif}
+  .hero{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1240px;margin:0 auto;padding:0 40px}
+  .copy h1{font-size:clamp(40px,6vw,80px);line-height:.95;margin:0 0 20px;font-stretch:125%;font-weight:900}
+  .copy p{font-size:18px;line-height:1.5;color:var(--mute);max-width:30ch;margin:0}
+  .hint{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);margin-top:22px}
+  .hint i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  /* the badge needs a tall box; the lanyard hangs from its top edge */
+  #badge{height:100vh;height:100svh}
+  .lanyard-badge-hit:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+  .next{min-height:80vh;display:grid;place-items:center;color:var(--mute)}
+  @media (max-width:759px){
+    .hero{grid-template-columns:1fr;padding:0 22px}
+    #badge{height:72svh;order:-1}
+    .copy{padding-bottom:12vh}
+  }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div class="copy">
+      <h1>Alex<br>Rivera</h1>
+      <p>Product designer. This is a demo of the lanyard badge component.</p>
+      <p class="hint"><i aria-hidden="true"></i>Drag the badge or tap to flip it</p>
+    </div>
+    <div id="badge"></div>
+  </section>
+  <section class="next"><p>Scroll back up and give it a swing.</p></section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="demo-portrait.js"></script>
+  <script src="lanyard-badge.js"></script>
+  <script>
+    LanyardBadge.mount(document.getElementById('badge'), {
+      photo: window.DEMO_PORTRAIT,       // swap for your own transparent cut-out
+      firstName: 'Alex',
+      lastName: 'RIVERA',
+      nickname: { prefix: 'a.k.a. ', name: 'Al' },
+      role: ['Product', 'Designer'],
+      tagline: 'Design systems and side projects',
+      city: 'CHICAGO',
+      coords: '41.88° N, 87.63° W'
+    });
+  </script>
+</body>
+</html>
