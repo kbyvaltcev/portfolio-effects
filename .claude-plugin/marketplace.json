@@ -1,7 +1,10 @@
 {
   "name": "kostyabuilds",
   "description": "Skills from kostyabuilds.com",
-  "owner": { "name": "Konstantin", "url": "https://kostyabuilds.com" },
+  "owner": {
+    "name": "kostyabuilds",
+    "url": "https://kostyabuilds.com"
+  },
   "plugins": [
     {
       "name": "portfolio-effects",
