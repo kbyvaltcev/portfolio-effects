@@ -1,2 +1,23 @@
+# Dependencies (the skill's scripts install packages next to themselves)
 node_modules/
+package-lock.json
+
+# OS and editor files
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets and local config: never commit these
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.npmrc
+
+# Logs, builds and local test output
+*.log
+npm-debug.log*
+*.zip
+*.mp4
