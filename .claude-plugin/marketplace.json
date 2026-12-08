@@ -1,0 +1,12 @@
+{
+  "name": "kostyabuilds",
+  "description": "Skills from kostyabuilds.com",
+  "owner": { "name": "Konstantin", "url": "https://kostyabuilds.com" },
+  "plugins": [
+    {
+      "name": "portfolio-effects",
+      "source": "./",
+      "description": "Signature interactive elements for personal portfolio sites: a 3D Lanyard Badge and a scroll-driven Dot Portrait."
+    }
+  ]
+}

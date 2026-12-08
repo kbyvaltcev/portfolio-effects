@@ -42,7 +42,7 @@ All options are optional. Defaults are at the top of `lanyard-badge.js`.
 | `coords`, `city` | Footer of the front. |
 | `backLabel`, `backHeadline`, `listTitle`, `list`, `footnote`, `smallPrint` | The back of the card. `backHeadline` is two lines; the second uses the accent colour. Up to three list items. |
 | `monogram` | Letter repeated along the strap. Defaults to the first letter of `firstName`. |
-| `colors` | `card`, `ink`, `muted`, `photoTop`, `photoBottom`, `accent` (clip, ring, strap letters), `sticker`, `backText`, `backList`, `backMuted`. |
+| `colors` | `card`, `ink`, `muted`, `photoTop`, `photoBottom`, `accent` (clip, ring, strap letters, the rim on the back), `sticker`, `back`, `backText`, `backList`, `backMuted`. `back` is the back's background; left unset it uses `ink`, lifted a little toward `backText` when `ink` is about as dark as the page so the flipped card doesn't vanish. |
 | `font` | Font stack for the card. Default is Mona Sans (load it from Google Fonts, as the demo does). |
 | `anchorX` | Where the lanyard hangs, from 0 (left edge of the box) to 1 (right edge). Default 0.5. |
 | `scale` | Card size. `'auto'` is 1.4, or 1.15 when the box is under 560px wide. |
@@ -74,5 +74,6 @@ The back of the card reads your photo's pixels to draw the halftone. Browsers bl
 
 - All personal text, the photo, colours, font and strap letter moved into options. The demo uses placeholder details and new placeholder jokes on the back.
 - It mounts into any box on the page, instead of a full-screen fixed canvas tied to the site's section scrolling. The site's phone-only logic that pushed the hero text below the card was left out; lay the box out with CSS instead.
+- Added: a `back` colour and a thin accent rim on the back so it shows on dark and brand-coloured pages, and the tap area is kept inside the page so phones never scroll sideways during the drop-in.
 - Added: fallback card without WebGL, the hanging-still start for reduced motion, pausing off screen, shrinking long names, waiting for all font weights before painting, and the `flip`, `update` and `destroy` methods.
 - The physics, card artwork layout, lighting, materials, flip and twist springs are the original code.

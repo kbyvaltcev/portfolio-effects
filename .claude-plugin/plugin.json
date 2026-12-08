@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-effects",
+  "displayName": "Portfolio Effects",
+  "version": "0.2.0",
+  "description": "Signature interactive elements for personal portfolio sites, personalised with your photo, name and colours: a 3D Lanyard Badge for the hero and a scroll-driven Dot Portrait for the closing section.",
+  "author": { "name": "Konstantin", "url": "https://kostyabuilds.com" },
+  "homepage": "https://kostyabuilds.com",
+  "repository": "https://github.com/kbyvaltcev/portfolio-effects",
+  "keywords": ["portfolio", "personal-site", "three.js", "animation", "scroll", "webgl"]
+}

@@ -70,5 +70,7 @@ The dots are built from your photo's pixels. Browsers block reading them for pag
 - The original needed three hand-made images: the cut-out photo, a map of dot density and silhouette, and a colour image. This version builds all of that from one cut-out when the page loads, with dot density taken from brightness. That is the one part that may look slightly different from the site, depending on how the original density map was made.
 - On the site, the dots come from the previous section's particle cloud as part of one page-wide particle system. Here the component brings its own starting cloud (the same dust shape and gold colour), so it works on its own.
 - It is driven by its own box's scroll position instead of the site's section index, sits centred in its box, and scales to fit it.
+- The scroll morph runs on the graphics card: each dot's start, end, colour and burst direction live on the GPU and scrolling only changes a few numbers. On a 4x slowed-down phone this halved the main-thread work per frame during a scroll.
+- The starting cloud is sized to its box and fades out toward the box's edges, so it never shows as a hard rectangle of static. Touch scrolling no longer tilts the portrait; only a mouse or pen does.
 - Added: plain photo fallback without WebGL, pausing off screen, and a console hint when the photo's pixels can't be read.
-- The dot shaders, the peel and build timing, the warm edge, the drift toward the viewer, the burst and the cursor tilt are the original code.
+- The peel and build timing, the dot look, the warm edge, the drift toward the viewer, the burst and the cursor tilt are the original code.

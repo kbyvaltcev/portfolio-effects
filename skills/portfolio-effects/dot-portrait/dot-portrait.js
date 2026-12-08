@@ -81,6 +81,9 @@
     const dust = () => { const d = dir(), r = 1.6 + Math.pow(rnd(), 0.6) * 2.2; return [d[0] * r * 1.3, d[1] * r * 0.9, d[2] * r * 0.6 - 0.5]; };
     const build = f => { const a = new Float32Array(N * 3); for (let j = 0; j < N; j++) { const p = f(); a[j * 3] = p[0]; a[j * 3 + 1] = p[1]; a[j * 3 + 2] = p[2]; } return a; };
     const FROM = build(o.from === 'sphere' ? sphere : dust);
+    let FROM_X = 0, FROM_Y = 0; // 95th-percentile reach of the cloud, used to keep it inside the box
+    { const xs = [], ys = []; for (let j = 0; j < N; j += 7) { xs.push(Math.abs(FROM[j * 3])); ys.push(Math.abs(FROM[j * 3 + 1])); }
+      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); FROM_X = xs[Math.floor(xs.length * 0.95)] || 1; FROM_Y = ys[Math.floor(ys.length * 0.95)] || 1; }
     let FACE = FROM;
     const COL = new Float32Array(N * 3).fill(0.5);
     const KEY = new Float32Array(N);
@@ -145,33 +148,45 @@
     const R = new Float32Array(N), D = new Float32Array(N * 3);
     for (let j = 0; j < N; j++) { R[j] = rnd(); const d = dir(); D[j * 3] = d[0]; D[j * 3 + 1] = d[1]; D[j * 3 + 2] = d[2]; }
 
+    // The scroll morph runs on the GPU: each dot keeps its start (position), its spot in the
+    // portrait (aFace), its colour there (aCol) and a burst direction (aDir), and the shader
+    // blends them. Scrolling only changes a few numbers, so it stays smooth on slow phones.
     const geo = new T.BufferGeometry();
-    const pos = new Float32Array(FROM);
-    geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geo.setAttribute('position', new T.BufferAttribute(FROM, 3));
+    const faceAttr = new T.BufferAttribute(new Float32Array(FROM), 3);
+    geo.setAttribute('aFace', faceAttr);
+    geo.setAttribute('aDir', new T.BufferAttribute(D, 3));
     geo.setAttribute('aR', new T.BufferAttribute(R, 1));
     geo.setAttribute('aKey', new T.BufferAttribute(KEY, 1));
-    const vcol = new Float32Array(N * 3);
-    geo.setAttribute('aCol', new T.BufferAttribute(vcol, 3));
+    const vcol = new Float32Array(N * 3); for (let j = 0; j < N; j++) vcol.set(DOT, j * 3);
+    const colAttr = new T.BufferAttribute(vcol, 3);
+    geo.setAttribute('aCol', colAttr);
     const mat = new T.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uSize: { value: 15 }, uPR: { value: pr }, uAlpha: { value: 0.9 }, uCut: { value: 2 }, uLift: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uSize: { value: 15 }, uPR: { value: pr }, uAlpha: { value: 0.9 }, uCut: { value: 2 }, uLift: { value: 0 },
+        uM: { value: 0 }, uBurst: { value: 0 }, uFrom: { value: 1 }, uDot: { value: new T.Vector3(DOT[0], DOT[1], DOT[2]) } },
       vertexShader: `
-        attribute float aR, aKey; attribute vec3 aCol; uniform float uTime, uSize, uPR, uCut, uLift; varying vec3 vCol; varying float vOn;
+        attribute float aR, aKey; attribute vec3 aCol, aFace, aDir; uniform float uTime, uSize, uPR, uCut, uLift, uM, uBurst, uFrom; uniform vec3 uDot;
+        varying vec3 vCol; varying float vOn, vFade;
         void main(){
-          vCol = aCol;
+          vCol = mix(uDot, aCol, uM);
           vOn = step(aKey, uCut);
           float lift = clamp(uCut - aKey, 0., 1.) * uLift;
-          vec3 p = position + 0.022*vec3(sin(uTime*1.3+aR*40.), cos(uTime*1.1+aR*31.), sin(uTime*.9+aR*17.));
+          vec3 p = mix(position * uFrom, aFace, uM) + aDir * (uBurst * (0.35 + aR * 1.4));
+          p += 0.022*vec3(sin(uTime*1.3+aR*40.), cos(uTime*1.1+aR*31.), sin(uTime*.9+aR*17.));
           p.z += lift*(0.9 + aR*0.9); p.xy *= 1. + lift*0.12; p.y += lift*lift*0.35*(aR - 0.3);
           vec4 mv = modelViewMatrix*vec4(p,1.);
           gl_PointSize = uSize*uPR*(.55+aR*.9)/-mv.z;
           gl_Position = projectionMatrix*mv;
+          // fade dots out near the edges of the box, so the loose cloud never shows a hard rectangle
+          vec2 n = abs(gl_Position.xy / gl_Position.w);
+          vFade = (1. - smoothstep(0.8, 1.0, n.x)) * (1. - smoothstep(0.8, 1.0, n.y));
         }`,
       fragmentShader: `
-        uniform float uAlpha; varying vec3 vCol; varying float vOn;
+        uniform float uAlpha; varying vec3 vCol; varying float vOn, vFade;
         void main(){
-          float d = length(gl_PointCoord-.5); if(d>.5 || vOn < .5) discard;
-          gl_FragColor = vec4(vCol, smoothstep(.5,.2,d)*uAlpha);
+          float d = length(gl_PointCoord-.5); if(d>.5 || vOn < .5 || vFade < .01) discard;
+          gl_FragColor = vec4(vCol, smoothstep(.5,.2,d)*uAlpha*vFade);
         }`
     });
     group.add(new T.Points(geo, mat));
@@ -179,48 +194,37 @@
     let W = 0, H = 0, narrow = false, faceW = 3.4;
     function resize() {
       const r = el.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); narrow = innerWidth < 760;
-      renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); lastF = -1;
+      renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     }
     const ro = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
     if (ro) ro.observe(el); else addEventListener('resize', resize);
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    const onMove = e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = e.clientY / innerHeight * 2 - 1; };
+    const onMove = e => { if (e.pointerType === 'touch') return; mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = e.clientY / innerHeight * 2 - 1; };
     addEventListener('pointermove', onMove, { passive: true });
 
-    let lastF = -1;
     const target = () => { const r = el.getBoundingClientRect(); return clamp01(o.progress(r, innerHeight)); };
     let cur = target();
     resize();
 
     loadPhoto(o.photo).then(im => {
       if (!im) { console.warn('DotPortrait: photo did not load'); return; }
-      try { const f = faceFrom(im); if (f) { FACE = f; lastF = -1; geo.attributes.aKey.needsUpdate = true; } }
+      try { const f = faceFrom(im); if (f) { FACE = f; faceAttr.copyArray(f); faceAttr.needsUpdate = true; colAttr.copyArray(COL); colAttr.needsUpdate = true; geo.attributes.aKey.needsUpdate = true; } }
       catch (e) { console.warn('DotPortrait: could not read the photo pixels. Serve the page over http(s) or pass the photo as a data URI.', e); }
     });
 
     function frame(f, t) {
       const reduce = reduceMQ.matches;
       const m = ss(0.2, 0.8, f);
-      if (Math.abs(f - lastF) > 0.0004) {
-        lastF = f;
-        const burst = reduce ? 0 : Math.sin(Math.PI * m);
-        const useCol = FACE !== FROM;
-        for (let j = 0; j < N; j++) {
-          const i = j * 3, b = burst * (0.35 + R[j] * 1.4);
-          pos[i] = FROM[i] + (FACE[i] - FROM[i]) * m + D[i] * b;
-          pos[i + 1] = FROM[i + 1] + (FACE[i + 1] - FROM[i + 1]) * m + D[i + 1] * b;
-          pos[i + 2] = FROM[i + 2] + (FACE[i + 2] - FROM[i + 2]) * m + D[i + 2] * b;
-          for (let c = 0; c < 3; c++) { const bb = useCol ? COL[i + c] : DOT[c]; vcol[i + c] = DOT[c] + (bb - DOT[c]) * m; }
-        }
-        geo.attributes.aCol.needsUpdate = true;
-        geo.attributes.position.needsUpdate = true;
-      }
+      mat.uniforms.uM.value = m;
+      mat.uniforms.uBurst.value = reduce ? 0 : Math.sin(Math.PI * m);
       // size: fit the finished portrait to the box
       const vh = 2 * 6 * Math.tan(22.5 * Math.PI / 180), vw = vh * camera.aspect;
       const fit = Math.min(vh * o.fit / (3.7 * 1.1), vw * 0.92 / (faceW * 1.1));
       const hero = m;
       group.position.set(0, -0.05 * hero * fit, 0); group.scale.setScalar(fit * (1 + hero * 0.1));
+      // shrink the starting cloud to about the size of the box (it is drawn at the portrait's scale)
+      mat.uniforms.uFrom.value = Math.min(1, (vw * 0.5) / (FROM_X * fit), (vh * 0.5) / (FROM_Y * fit));
       mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
       const a = 1 - f;
       const sway = reduce ? 0 : Math.sin(t * 0.25) * (0.4 - hero * 0.32);
@@ -254,7 +258,7 @@
     raf = requestAnimationFrame(loop);
 
     return {
-      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('pointermove', onMove); canvas.remove(); renderer.dispose(); }
+      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('pointermove', onMove); canvas.remove(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
     };
   }
 

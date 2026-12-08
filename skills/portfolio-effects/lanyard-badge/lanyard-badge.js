@@ -43,7 +43,8 @@
 
     colors: {
       card: '#fbfaf6',        // front background
-      ink: '#121210',         // main text, back background, strap
+      ink: '#121210',         // main text, strap, and the back unless `back` is set
+      back: null,             // back background; null = ink, lifted a little when ink is too close to the page
       muted: '#6b6a64',       // small text on the front
       photoTop: '#eceae3',    // photo panel gradient
       photoBottom: '#d9d5ca',
@@ -74,6 +75,28 @@
     if (!out.monogram) out.monogram = (out.firstName || 'K').trim().charAt(0).toUpperCase();
     if (!out.ariaLabel) out.ariaLabel = out.firstName + '’s badge. Press to flip it; drag to swing it.';
     return out;
+  }
+
+  // ---------- Colour helpers ----------
+  function parseColor(c) { // any CSS colour -> [r,g,b,a]
+    const m = String(c).match(/rgba?\(([^)]+)\)/); if (m) { const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    const h = String(c).replace('#', ''); if (/^[0-9a-f]{6}$/i.test(h)) return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1);
+    if (/^[0-9a-f]{3}$/i.test(h)) return [0, 1, 2].map(i => parseInt(h[i] + h[i], 16)).concat(1);
+    return null;
+  }
+  function pageBackground(el) { // the first solid background behind el
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const c = parseColor(getComputedStyle(n).backgroundColor); if (c && c[3] > 0.5) return c; }
+    return [255, 255, 255, 1];
+  }
+  const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const mix = (a, b, t) => 'rgb(' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t)).join(',') + ')';
+  // When the page is about as dark as the back of the card, lift the back toward its text colour
+  // so the flipped card does not vanish into the page.
+  function autoBack(el, C) {
+    if (C.back) return C.back;
+    const ink = parseColor(C.ink), page = pageBackground(el), txt = parseColor(C.backText) || [242, 241, 236, 1];
+    if (!ink) return C.ink;
+    return Math.abs(lum(ink) - lum(page)) < 0.12 ? mix(ink, txt, 0.16) : C.ink;
   }
 
   // ---------- Card artwork (2D canvas, also used as the no-WebGL fallback) ----------
@@ -114,11 +137,14 @@
     x.fillStyle = C.ink; for (let i = 0; i < 22; i++) { const w = [2, 4, 6][(i * 5) % 3]; x.fillRect(W - 60 - 300 + i * 13, 1384, w, 30); } // barcode
   }
 
-  function paintBack(cv, o, photoImg) {
+  function paintBack(cv, o, photoImg, back) {
     const C = o.colors, ff = o.font;
     const x = cv.getContext('2d'); x.setTransform(1.5, 0, 0, 1.5, 0, 0); const W = 1024, H = 1454;
-    x.fillStyle = C.ink; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#2a2a27'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - 74, 44, 148, 22, 11) : x.rect(W / 2 - 74, 44, 148, 22); x.fill();
+    const bg = back || C.back || C.ink;
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    // a thin rim so the back reads as a card even on a page of the same colour
+    x.strokeStyle = C.accent; x.globalAlpha = 0.55; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - 74, 44, 148, 22, 11) : x.rect(W / 2 - 74, 44, 148, 22); x.fill();
     x.textAlign = 'left'; x.fillStyle = C.accent; x.font = '700 26px ' + ff; x.fillText(o.backLabel, 64, 124);
     x.textAlign = 'right'; x.fillStyle = C.backMuted; x.font = '600 26px ' + ff; x.fillText(o.number, W - 64, 124);
     if (photoImg) { // the photo again, as a halftone of dots
@@ -185,9 +211,9 @@
 
     // The canvas is wider than the container (by `bleed` on each side, kept inside the page) so a
     // swung card is not clipped at the container's edge. W x H is the canvas, CWpx the container.
-    let W = 0, H = 0, CWpx = 0, bl = 0, narrow = false;
+    let W = 0, H = 0, CWpx = 0, bl = 0, narrow = false, elLeft = 0, pageW = 0;
     function resize() {
-      const r = el.getBoundingClientRect(), pageW = document.documentElement.clientWidth;
+      const r = el.getBoundingClientRect(); pageW = document.documentElement.clientWidth; elLeft = r.left;
       CWpx = Math.max(1, r.width); H = Math.max(1, r.height); narrow = CWpx < 560;
       const want = CWpx * o.bleed;
       bl = Math.max(0, Math.min(want, r.left)); const br = Math.max(0, Math.min(want, pageW - r.right));
@@ -298,11 +324,13 @@
       // screen rect for the hit target
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; card.updateMatrixWorld();
       corners.forEach(c => { cv.set(c[0], c[1], 0).applyMatrix4(card.matrixWorld).project(camera); const sx = (cv.x + 1) / 2 * W, sy = (1 - cv.y) / 2 * H; x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy); });
-      Object.assign(hit.style, { left: (x0 - bl) + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' });
+      // keep the hit target inside the page (and the box's height) so it never widens the page
+      x0 = Math.max(x0 - bl, -elLeft); x1 = Math.min(x1 - bl, pageW - elLeft); y0 = Math.max(y0, 0); y1 = Math.min(y1, H);
+      Object.assign(hit.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(0, x1 - x0) + 'px', height: Math.max(0, y1 - y0) + 'px' });
     }
 
     let photoImg = null;
-    function repaint() { paintFront(fC, o, photoImg); paintBack(bC, o, photoImg); paintStrap(); fT.needsUpdate = true; bT.needsUpdate = true; sT.needsUpdate = true; ready = true; }
+    function repaint() { paintFront(fC, o, photoImg); paintBack(bC, o, photoImg, autoBack(el, o.colors)); paintStrap(); fT.needsUpdate = true; bT.needsUpdate = true; sT.needsUpdate = true; ready = true; }
     Promise.all([loadPhoto(o.photo), fontsReady(o.font)]).then(([im]) => { photoImg = im; repaint(); requestAnimationFrame(() => { canvas.style.opacity = '1'; }); });
 
     // run only while the badge is on screen
@@ -321,7 +349,7 @@
     return {
       flip() { flipTarget = flipTarget ? 0 : Math.PI; },
       update(newOptions) { const n = newOptions || {}; Object.assign(o, n, { colors: Object.assign({}, o.colors, n.colors || {}) }); if (n.firstName && !n.monogram) o.monogram = n.firstName.trim().charAt(0).toUpperCase(); if ('photo' in n) loadPhoto(o.photo).then(im => { photoImg = im; repaint(); }); else if (ready) repaint(); },
-      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('resize', resize); hit.remove(); canvas.remove(); renderer.dispose(); }
+      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('resize', resize); hit.remove(); canvas.remove(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
     };
   }
 
