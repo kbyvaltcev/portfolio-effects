@@ -36,3 +36,7 @@ skills/portfolio-effects/
 ```
 
 Elements were extracted from [kostyabuilds.com](https://kostyabuilds.com) and made standalone.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
