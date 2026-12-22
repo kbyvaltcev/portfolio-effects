@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Effects</title>
+<link rel="canonical" href="https://kostyabuilds.com/portfolio-effects/">
+<meta property="og:title" content="Portfolio Effects: signature moments for your portfolio">
+<meta property="og:description" content="A Claude skill with a 3D lanyard badge and a scroll-built dot portrait, plus ten live remixes with a prompt for each.">
+<meta property="og:url" content="https://kostyabuilds.com/portfolio-effects/">
+<meta property="og:image" content="https://kostyabuilds.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A showcase for the Portfolio Effects Claude skill: a 3D lanyard badge and a scroll-built dot portrait for personal portfolio sites, with ten live remixes such as holographic foil, a QR code on the badge back, name-to-face dots, hover dissolve and a glitch reveal. Each remix has a switch to try it and a prompt to copy. Light beige page with bold black type and gold accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+  /* VOICE: a maker's spec sheet, playful but precise.
+     IDEA: an event lanyard rack, each remix a pass you can switch on.
+     PICTURE: the live badge and the live portrait, pinned while you read.
+     COLOUR and TYPE: paper beige, ink black, one gold accent; Mona Sans wide and heavy.
+     LAYOUT: copy beside a sticky stage; on phones the stage pins above the cards. */
+  :root{color-scheme:light;--bg:#f2f1ec;--paper:#fbfaf6;--ink:#121210;--mute:#6b6a64;--line:#dedbd1;--accent:#c9a35a;--tint:#e9e5da}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Mona Sans",Inter,Arial,sans-serif;overflow-x:clip}
+  h1,h2,h3{margin:0;font-stretch:125%;text-wrap:balance}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1320px;margin:0 auto;padding:18px max(4vw,16px)}
+  .brand{font-weight:800;font-stretch:125%;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .brand i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .top nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .top nav a{text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px}
+  .top nav a:hover{background:var(--tint)}
+  .top nav a.gh{background:var(--ink);color:var(--bg)}
+</style>
+<header class="top">
+  <div class="brand"><i aria-hidden="true"></i>Portfolio Effects</div>
+  <nav aria-label="Sections">
+    <a href="#badge-remixes">Badge</a>
+    <a href="#portrait-remixes">Portrait</a>
+    <a href="#install">Install</a>
+    <a class="gh" href="https://github.com/kbyvaltcev/portfolio-effects">GitHub</a>
+  </nav>
+</header>
+
+<style>
+  .show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,72px);max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+  .show .stage{grid-area:stage;position:sticky;top:0;height:100vh;height:100svh;align-self:start}
+  .show .lead{grid-area:lead;padding-top:clamp(40px,10vh,120px)}
+  .show .cards{grid-area:cards;display:grid;gap:18px;padding:28px 0 18vh}
+  #s-badge{grid-template-areas:"lead stage" "cards stage"}
+  #s-portrait{grid-template-areas:"stage lead" "stage cards"}
+  #badge,#portrait{position:absolute;inset:0}
+  .stage .hint{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:4;pointer-events:none}
+  .stage .hint span,.stage .hint button{pointer-events:auto;font-size:13px;font-weight:600;color:var(--mute);background:rgba(251,250,246,.86);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+  .stage .hint button{color:var(--ink);cursor:pointer;min-height:40px}
+  .stage .hint button:hover{border-color:var(--ink)}
+  .s-badge-still .hint .drag{display:none}
+  h1{font-size:clamp(38px,5.4vw,72px);line-height:.98;font-weight:900;margin-bottom:20px}
+  h2{font-size:clamp(30px,3.6vw,48px);line-height:1.04;font-weight:900;margin-bottom:12px}
+  .lead p{font-size:18px;color:var(--mute);max-width:46ch;margin:0 0 14px}
+  .lead .kicker{color:var(--ink);font-weight:700}
+  .divider{height:1px;background:var(--line);margin:clamp(28px,6vh,56px) 0 clamp(24px,4vh,36px)}
+</style>
+
+<section class="show" id="s-badge">
+  <div class="lead">
+    <h1>Signature moments for your portfolio</h1>
+    <p>Portfolio Effects is a Claude skill that adds two interactive elements to a personal site, made with your photo, name and colours: a <span class="kicker">Lanyard Badge</span> for the top of the page and a <span class="kicker">Dot Portrait</span> for the end.</p>
+    <p>Both are live on this page. Below each one are five remixes. Switch them on, play with them, then copy the prompt and ask Claude for your own version.</p>
+    <div class="divider" role="presentation"></div>
+    <h2 id="badge-remixes">Lanyard Badge</h2>
+    <p>A conference pass on a woven lanyard. It drops in on load, sways in a light draught, swings from wherever you grab it, and flips to an easter egg when you tap it.</p>
+  </div>
+  <div class="stage" id="stage-badge">
+    <div id="badge"></div>
+    <div class="hint"><span class="drag">Drag to swing · tap to flip</span><button type="button" id="redrop">Drop it again</button></div>
+  </div>
+  <div class="cards" id="badge-cards"></div>
+</section>
+
+<section class="show" id="s-portrait">
+  <div class="lead">
+    <div class="divider" role="presentation"></div>
+    <h2 id="portrait-remixes">Dot Portrait</h2>
+    <p>A closing moment. As you scroll to it, a cloud of dots gathers into the portrait, takes on its colours and hands over to the sharp photo. Scroll back up and it peels away into dots again.</p>
+  </div>
+  <div class="stage" id="stage-portrait">
+    <div id="portrait"></div>
+    <div class="hint"><button type="button" id="replay">Replay the build</button></div>
+  </div>
+  <div class="cards" id="portrait-cards"></div>
+</section>
+
+<style>
+  .remix{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px;transition:border-color .2s, box-shadow .2s}
+  .remix.on{border-color:var(--accent);box-shadow:0 10px 30px rgba(201,163,90,.16)}
+  .remix .row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .remix h3{font-size:22px;line-height:1.15;font-weight:800}
+  .remix .what{color:var(--mute);margin:8px 0 14px;max-width:52ch}
+  .remix .try{font-size:13px;font-weight:600;color:var(--ink);margin:-6px 0 14px;display:flex;gap:6px;align-items:center}
+  .remix .try::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+  .switch{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 6px 6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:700}
+  .switch .knob{width:44px;height:26px;border-radius:999px;background:#cfcabd;position:relative;transition:background .2s}
+  .switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+  .switch[aria-pressed=true] .knob{background:var(--ink)}
+  .switch[aria-pressed=true] .knob::after{transform:translateX(18px);background:var(--accent)}
+  .prompt{background:var(--tint);border-radius:14px;padding:14px 14px 12px 16px}
+  .prompt .label{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
+  .prompt p{margin:0 0 10px;font-size:15px;line-height:1.5}
+  .copy{min-height:40px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:8px 16px;cursor:pointer}
+  .copy.done{background:var(--accent);color:var(--ink)}
+</style>
+
+<style>
+  .band{max-width:1320px;margin:0 auto;padding:clamp(40px,8vh,96px) max(4vw,16px)}
+  .install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,72px);align-items:start}
+  .install p{color:var(--mute);font-size:18px;max-width:44ch}
+  .steps{display:grid;gap:14px}
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+  .step h3{font-size:18px;font-weight:800;margin-bottom:8px;font-stretch:110%}
+  .step p{font-size:15px;margin:0 0 10px;max-width:none}
+  pre{margin:0 0 12px;background:var(--ink);color:#f2f1ec;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+<section class="band" id="install">
+  <div class="install">
+    <div>
+      <div class="divider" role="presentation" style="margin-top:0"></div>
+      <h2>Get the skill</h2>
+      <p>Install it once, then ask Claude in your site's project. It cuts out and crops your photo, matches your fonts and colours, installs the element in your stack (plain HTML, React, Next, Astro, Vue or Svelte) and checks it on desktop and phone.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Claude Code, as a plugin</h3>
+        <pre id="cmd">/plugin marketplace add kbyvaltcev/portfolio-effects
+/plugin install portfolio-effects@kostyabuilds</pre>
+        <button class="copy" type="button" data-copy="#cmd">Copy commands</button>
+      </div>
+      <div class="step">
+        <h3>Claude apps</h3>
+        <p>Zip the <code>skills/portfolio-effects</code> folder from the <a href="https://github.com/kbyvaltcev/portfolio-effects">GitHub repo</a> and upload it in Customize, then Skills.</p>
+      </div>
+      <div class="step">
+        <h3>Then just ask</h3>
+        <p id="first">Add the lanyard badge to my hero and the dot portrait to my contact section, using my photo me.jpg.</p>
+        <button class="copy" type="button" data-copy="#first">Copy prompt</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .turn{background:var(--ink);color:var(--bg)}
+  .turn .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,72px);align-items:start}
+  .turn p{color:#b9b6ad;font-size:18px;max-width:44ch}
+  .seeds{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+  .seeds li{border:1px solid #3a3933;border-radius:999px;padding:10px 16px;font-size:15px;color:#e9e7e0}
+  .recipe{background:#1d1c19;border:1px solid #3a3933;border-radius:20px;padding:22px;margin-top:18px}
+  .recipe .label{font-size:13px;font-weight:700;color:var(--accent);margin:0 0 6px}
+  .recipe p{color:#f2f1ec;font-size:16px;max-width:none;margin:0 0 12px}
+  .turn .copy{background:var(--accent);color:var(--ink)}
+  .turn .copy.done{background:#f2f1ec}
+  footer{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px) 40px;color:#8b8a84;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="turn">
+  <div class="band">
+    <div>
+      <h2>Your turn</h2>
+      <p>The ten remixes are a starting point, not a menu. The elements are plain JavaScript and three.js, so Claude can bend them almost any way you can describe. Mix remixes, borrow from your own world, and be weird with it.</p>
+    </div>
+    <div>
+      <ul class="seeds" aria-label="Ideas to riff on">
+        <li>A vintage press pass with a coffee stain</li>
+        <li>A dog-tag chain instead of a lanyard</li>
+        <li>Dots that form my logo first</li>
+        <li>A night mode where the dots glow like fireflies</li>
+        <li>The badge flips to my current side project</li>
+        <li>The portrait dissolves into my favourite emoji</li>
+      </ul>
+      <div class="recipe">
+        <p class="label">A prompt shape that works</p>
+        <p id="recipe">Use the portfolio-effects skill on my site. For the [lanyard badge / dot portrait], I want [the effect, in plain words], so that it feels [the mood]. Match my colours and fonts, keep it readable on phones, and check it with reduced motion.</p>
+        <button class="copy" type="button" data-copy="#recipe">Copy prompt</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>Portfolio Effects, by kostyabuilds. MIT licensed.</span>
+    <span id="footnote"></span>
+  </footer>
+</section>
+
+<style>
+  @media (max-width:899px){
+    .show{grid-template-columns:minmax(0,1fr)}
+    #s-badge{grid-template-areas:"lead" "stage" "cards"}
+    #s-portrait{grid-template-areas:"lead" "stage" "cards"}
+    .show .stage{height:56svh;z-index:3;background:linear-gradient(var(--bg) 88%,rgba(242,241,236,0));margin:0 calc(-1 * max(4vw,16px))}
+    .show .lead{padding-top:28px}
+    .show .cards{padding-bottom:10vh}
+    .stage .hint{bottom:12px}
+    .install,.turn .band{grid-template-columns:minmax(0,1fr)}
+    .remix .row{flex-direction:column;gap:10px}
+  }
+  @media (max-width:519px){ .top nav a:not(.gh){display:none} }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="demo-portrait.js"></script>
+<script src="demo-qr.js"></script>
+<script src="config.js"></script>
+<script src="lanyard-badge.js"></script>
+<script src="dot-portrait.js"></script>
+<script>
+{
+  const SC = window.SHOWCASE || {};
+  const badgeEl = document.getElementById('badge'), portraitEl = document.getElementById('portrait');
+
+  // ---------- the ten remixes ----------
+  const BADGE = [
+    { id: 'foil', name: 'Holographic foil', on: false,
+      what: 'A rainbow sheen with fine diffraction lines that shifts as the card swings and twists, kept soft over the photo.',
+      try: 'Drag the badge and watch the colour band slide across it.',
+      prompt: 'Use the portfolio-effects skill to give my lanyard badge a holographic foil finish: a rainbow sheen that shifts as the card swings and twists, kept subtle over my photo so my face stays clear.',
+      set: on => ({ foil: on }) },
+    { id: 'scroll', name: 'Scroll swing', on: false,
+      what: 'Scrolling the page tugs on the rope, so the badge sways as visitors move through your site and then settles.',
+      try: 'Switch it on and scroll this page.',
+      prompt: 'Use the portfolio-effects skill so my lanyard badge reacts to scrolling: when visitors scroll, the rope gets a gentle jolt and the badge swings, then settles. Keep it calm with reduced motion.',
+      set: on => ({ scrollSwing: on }) },
+    { id: 'strap', name: 'Wordmark strap', on: false,
+      what: 'Your handle printed along the lanyard in your accent colour, repeated like a real event strap, instead of a single letter.',
+      try: 'Look at the strap above the card.',
+      prompt: 'Use the portfolio-effects skill to print my handle "@yourhandle" along my lanyard badge strap in my accent colour, repeated like a real event lanyard.',
+      set: on => ({ strapText: on ? SC.strapText : null }) },
+    { id: 'qr', name: 'Scan-me back', on: false,
+      what: 'A real, scannable QR code on the back of the card. This one opens the skill on GitHub; yours could open your contact page or calendar.',
+      try: 'Switching it on flips the card. Point your phone camera at it.',
+      prompt: 'Use the portfolio-effects skill to put a scannable QR code on the back of my lanyard badge that opens [my contact page or booking link], with a small "SCAN ME" label.',
+      set: on => ({ backQr: on ? SC.qr : null }), after: on => { if (on && badge) setTimeout(() => badge.flip(), 120); } },
+    { id: 'sound', name: 'Sound', on: false,
+      what: 'A soft plastic clack when the card flips and a light tick when you grab it, made on the fly with Web Audio. Silent until the first click.',
+      try: 'Switch it on, then tap the badge. Sound up.',
+      prompt: 'Use the portfolio-effects skill to add subtle sound to my lanyard badge: a soft plastic clack on flip and a light tick on grab, generated with Web Audio and silent until the first click.',
+      set: on => ({ sound: on }), after: on => { if (on && badge) badge.flip(); } }
+  ];
+  const PORTRAIT = [
+    { id: 'name', name: 'Name to face', on: true,
+      what: 'The dots spell the name first, hold long enough to read, then scatter and re-form into the face.',
+      try: 'Switching it replays the build.',
+      prompt: 'Use the portfolio-effects skill so my dot portrait starts as my name spelled in dots, holds long enough to read, then scatters and re-forms into my face as visitors scroll.',
+      set: on => on ? { from: 'text', fromText: SC.name, fromAlpha: 0.9 } : { from: 'dust', fromAlpha: 0.5 }, replay: true },
+    { id: 'hover', name: 'Touch to dissolve', on: false,
+      what: 'The finished photo melts into dots wherever the cursor or a finger touches it, and heals as soon as it moves away.',
+      try: 'Move your cursor over the photo.',
+      prompt: 'Use the portfolio-effects skill so my finished dot portrait melts into dots wherever the cursor or a finger touches it, and heals back into the photo when it moves away.',
+      set: on => ({ hoverDissolve: on }) },
+    { id: 'burst', name: 'Click to burst', on: false,
+      what: 'A click blows the portrait apart into dots that rush back and rebuild the photo. A tiny reward for curious visitors.',
+      try: 'Click the photo. Then click it again.',
+      prompt: 'Use the portfolio-effects skill so a click on my finished dot portrait blows it apart into dots that rush back and rebuild the photo.',
+      set: on => ({ clickBurst: on }) },
+    { id: 'duo', name: 'Brand duotone', on: false,
+      what: 'Dots and photo rendered in two brand colours, dark for shadows and light for highlights, so the portrait looks designed for your site.',
+      try: 'Navy and coral here; yours would use your palette.',
+      prompt: 'Use the portfolio-effects skill to render my dot portrait in a duotone of my brand colours, [dark colour] for shadows and [light colour] for highlights, for both the dots and the final photo.',
+      set: on => ({ duotone: on ? ['#1d1a4a', '#ff9e7a'] : null, dotColor: on ? '#ff9e7a' : '#d4af5f', edgeColor: on ? '#ffd9c7' : '#fff5e0' }) },
+    { id: 'glitch', name: 'Glitch reveal', on: false,
+      what: 'The photo builds in with slipping scan lines and an RGB split, instead of the warm glowing edge.',
+      try: 'Switching it replays the build.',
+      prompt: 'Use the portfolio-effects skill to change how my dot portrait builds in: instead of the warm glowing edge, a glitchy scan-line reveal with an RGB split.',
+      set: on => ({ reveal: on ? 'glitch' : 'glow' }), replay: true }
+  ];
+
+  // ---------- mount both, with the remixes that start on ----------
+  const startWith = list => list.filter(r => r.on).reduce((acc, r) => Object.assign(acc, r.set(true)), {});
+  const badgeBase = Object.assign({ photo: SC.photo }, SC.badge, {
+    scale: innerWidth < 560 ? 1.35 : 'auto' // a little bigger in the short phone stage
+  });
+  const badgeOpts = Object.assign({}, badgeBase, startWith(BADGE));
+  let badge = window.LanyardBadge ? LanyardBadge.mount(badgeEl, badgeOpts) : null;
+  if (badgeEl.classList.contains('lanyard-badge--still')) document.getElementById('stage-badge').classList.add('s-badge-still');
+  const portraitOpts = Object.assign({ photo: SC.photo, alt: SC.alt }, startWith(PORTRAIT));
+  document.getElementById('footnote').textContent = SC.footnote || '';
+  const portrait = window.DotPortrait ? DotPortrait.mount(portraitEl, portraitOpts) : null;
+
+  // ---------- cards ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function render(list, host, apply) {
+    host.innerHTML = list.map(r => `
+      <article class="remix${r.on ? ' on' : ''}" id="remix-${r.id}">
+        <div class="row">
+          <h3>${esc(r.name)}</h3>
+          <button class="switch" type="button" aria-pressed="${r.on}" data-id="${r.id}">
+            <span class="state">${r.on ? 'On' : 'Try it'}</span><span class="knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="what">${esc(r.what)}</p>
+        <p class="try">${esc(r.try)}</p>
+        <div class="prompt">
+          <p class="label">Prompt</p>
+          <p id="prompt-${r.id}">${esc(r.prompt)}</p>
+          <button class="copy" type="button" data-copy="#prompt-${r.id}">Copy prompt</button>
+        </div>
+      </article>`).join('');
+    host.addEventListener('click', e => {
+      const sw = e.target.closest('.switch'); if (!sw) return;
+      const r = list.find(x => x.id === sw.dataset.id); r.on = !r.on;
+      sw.setAttribute('aria-pressed', r.on); sw.querySelector('.state').textContent = r.on ? 'On' : 'Try it';
+      sw.closest('.remix').classList.toggle('on', r.on);
+      apply(r);
+    });
+  }
+  render(BADGE, document.getElementById('badge-cards'), r => {
+    const n = r.set(r.on); Object.assign(badgeOpts, n);
+    if (badge && badge.update) badge.update(n);
+    if (r.after) r.after(r.on);
+  });
+  render(PORTRAIT, document.getElementById('portrait-cards'), r => {
+    if (!portrait) return;
+    portrait.update(r.set(r.on));
+    if (r.replay) portrait.replay(r.id === 'name' ? 4200 : 3200);
+  });
+
+  document.getElementById('redrop').addEventListener('click', () => {
+    if (!badge) return;
+    badge.destroy(); badgeEl.innerHTML = ''; badgeEl.className = '';
+    badge = LanyardBadge.mount(badgeEl, badgeOpts);
+  });
+  document.getElementById('replay').addEventListener('click', () => {
+    if (portrait) portrait.replay(PORTRAIT[0].on ? 4200 : 3200);
+  });
+
+  // ---------- copy buttons ----------
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.copy'); if (!b) return;
+    const src = document.querySelector(b.dataset.copy), text = src ? src.textContent.trim() : '';
+    const label = b.textContent;
+    const done = ok => { b.textContent = ok ? 'Copied' : 'Select the text to copy'; b.classList.toggle('done', ok); setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 1800); };
+    const fallback = () => {
+      try { const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(document.execCommand('copy')); }
+      catch (err) { done(false); }
+    };
+    try { navigator.clipboard.writeText(text).then(() => done(true), fallback); } catch (err) { fallback(); }
+  });
+}
+</script>
+</body>
+</html>
